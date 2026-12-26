@@ -1,0 +1,66 @@
+# Keys marked [paper] come from the article; everything else is an implementation choice.
+paths:
+  raw_dir: data/chbmit            # contains chb01/, chb02/, ... with .edf and chbXX-summary.txt
+  processed_dir: data/processed
+  results_dir: results
+  checkpoint_dir: checkpoints
+  log_dir: logs
+data:
+  patients: []                    # empty = every chbXX folder found
+  subject_map: {chb21: chb01}     # same person recorded twice
+  sfreq: 256                      # [paper]
+  bandpass: [0.1, 50.0]           # [paper]
+  preprocessing: bandpass         # contaminated | tvd | bandpass  (bandpass = existing preprocessing)
+  tvd:                            # only used when preprocessing = tvd (implementation choices)
+    lambda_scale: 1.0             # lam = lambda_scale * robust noise sigma of each channel; tune on VALIDATION only
+    mode: direct                  # direct = TVD output is the signal | baseline = signal - TVD(signal)
+  filter_order: 4                 # choice (paper gives none); zero-phase SOS doubles the roll-off
+  window_sec: 10.0                # 22 x 2560 = paper Table II (32 x 80)
+  stride_sec: 10.0                # no overlap
+  min_seizure_overlap: 0.5        # window is ictal if >= 50 % of it lies inside an annotation
+  channels: [FP1-F7, F7-T7, T7-P7, P7-O1, FP1-F3, F3-C3, C3-P3, P3-O1, FP2-F4, F4-C4, C4-P4,
+             P4-O2, FP2-F8, F8-T8, T8-P8, P8-O2, FZ-CZ, CZ-PZ, P7-T7, T7-FT9, FT9-FT10, FT10-T8]
+split:
+  mode: lopo                      # lopo | patient_specific
+  val_subjects: 3
+  patient: chb01                  # used by patient_specific
+  seed: 42
+model:
+  time_steps: 32                  # [paper]
+  encoder: ds                     # ds | conv | poisson
+  attention: dual                 # none | channel | temporal | dual
+  fusion: asfm                    # cat | cross | asfm
+  ca_kernel: 3                    # [paper]
+  ta_kernel: 7                    # [paper]
+  heads: 4                        # [paper]
+  dropout: 0.2                    # [paper]
+  beta: 0.5                       # LIF leak; not reported
+  threshold: 1.0                  # [paper]
+  v_reset: 0.0                    # [paper]
+  surrogate_alpha: 2.0            # not reported
+  conv_channels: [32, 64]         # not reported
+  dense_units: [200, 100]         # not reported
+train:
+  epochs: 200                     # [paper]
+  batch_size: 64                  # [paper]
+  eval_batch_size: 64             # inference only; does not change training
+  lr: 0.001                       # [paper], Adam
+  patience: 25
+  grad_clip: 5.0
+  num_workers: 0
+  threads: 0                      # 0 = torch default
+  seed: 42
+  select_metric: pr_auc           # validation only
+  threshold_rule: max_f1          # max_f1 | target_sensitivity | fixed
+  target_sensitivity: 0.90
+imbalance:
+  strategy: combined              # none | weighted_bce | focal | balanced_sampler | undersample | augment | combined
+  neg_pos_ratio: 5                # 1,2,3,5,10
+  batch_pos_fraction: 0.25
+  sampler: batch                  # batch | weighted
+  focal_gamma: 2.0
+  focal_alpha: 0.75               # or "auto" = 1 - training positive fraction
+  augment_prob: 0.5
+  hard_negative_every: 0          # 0 = off; N = mine every N epochs
+  hard_negative_pool: 500
+  hard_negative_candidates: 4000

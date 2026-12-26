@@ -1,0 +1,5 @@
+# Overrides for Ryzen 5 / 8 GB / no GPU. NOT identical to the paper's RTX 4060 set-up.
+train:
+  batch_size: 4
+  epochs: 60
+  patience: 20

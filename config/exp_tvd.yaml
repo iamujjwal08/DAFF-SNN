@@ -1,0 +1,8 @@
+# Experiment "tvd": same split, model and training as every other experiment; only preprocessing differs.
+# Combine with the CPU settings:  --config config/cpu_config.yaml config/exp_tvd.yaml
+# (results go to results/exp_tvd/, run name = tvd)
+data:
+  preprocessing: tvd
+paths:
+  processed_dir: data/processed_tvd
+  results_dir: results/exp_tvd

@@ -1,0 +1,49 @@
+# Synthetic EEG experiment. Sampling frequency is intentionally unspecified.
+# 2,560 samples/window, 32 SNN time steps, 80 samples/time step.
+data:
+  mat_path: results/denoised_mat/Denoised_Data_TVD.mat
+  variable_prefix: sim
+  variable_suffix: _denoised
+  simulations: 54
+  channels: 19
+  window_samples: 2560
+  stride_samples: 2560
+  time_steps: 32
+  samples_per_step: 80
+
+model:
+  time_steps: 32
+  encoder: ds
+  attention: dual
+  fusion: asfm
+  ca_kernel: 3
+  ta_kernel: 7
+  heads: 4
+  dropout: 0.2
+  beta: 0.5
+  threshold: 1.0
+  v_reset: 0.0
+  surrogate_alpha: 2.0
+  conv_channels: [32, 64]
+  dense_units: [200, 100]
+
+training:
+  seed: 42
+  epochs: 8
+  batch_size: 8
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  temperature: 0.2
+  train_simulation_fraction: 0.8
+  num_workers: 0
+  device: cpu
+  max_windows_per_simulation: 0  # 0 = use every complete window
+
+anomaly:
+  contamination: 0.05
+  threshold_percentile: 95.0
+  random_state: 42
+
+output:
+  root: results/synthetic_daff_snn
+  checkpoint: checkpoints/synthetic_daff_snn_encoder.pt

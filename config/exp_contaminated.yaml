@@ -1,0 +1,8 @@
+# Experiment "contaminated": same split, model and training as every other experiment; only preprocessing differs.
+# Combine with the CPU settings:  --config config/cpu_config.yaml config/exp_contaminated.yaml
+# (results go to results/exp_contaminated/, run name = contaminated)
+data:
+  preprocessing: contaminated
+paths:
+  processed_dir: data/processed_contaminated
+  results_dir: results/exp_contaminated

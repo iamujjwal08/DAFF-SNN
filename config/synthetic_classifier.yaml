@@ -1,0 +1,54 @@
+# Single supervised experiment: TVD-denoised synthetic EEG with controlled injected events.
+# No sampling rate is assumed; event frequencies are expressed in cycles/sample.
+data:
+  clean_mat: data/pure_mat/Pure_Data.mat
+  contaminated_mat: data/contaminated_mat/Contaminated_Data.mat
+  variable_prefix: sim
+  clean_suffix: _resampled
+  contaminated_suffix: _con
+  simulations: 54
+  channels: 19
+  window_samples: 2560
+  stride_samples: 2560
+  time_steps: 32
+  samples_per_step: 80
+  positive_overlap_fraction: 0.15
+
+tvd:
+  lambda_scale: 1.0
+
+model:
+  time_steps: 32
+  encoder: ds
+  attention: dual
+  fusion: asfm
+  ca_kernel: 3
+  ta_kernel: 7
+  heads: 4
+  dropout: 0.2
+  beta: 0.5
+  threshold: 1.0
+  v_reset: 0.0
+  surrogate_alpha: 2.0
+  conv_channels: [32, 64]
+  dense_units: [200, 100]
+
+split:
+  train_simulations: 38
+  validation_simulations: 8
+  # Remaining 8 simulations are held out for the final test.
+
+training:
+  seed: 42
+  epochs: 60
+  patience: 12
+  batch_size: 4
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  torch_threads: 2
+
+paths:
+  tvd_module: preprocessing/tvd.py
+  prepared_npz: results/synthetic_classifier/prepared_tvd_events.npz
+  output_dir: results/synthetic_classifier
