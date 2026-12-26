@@ -9,7 +9,7 @@ data:
   simulations: 54
   channels: 19
   window_samples: 2560
-  stride_samples: 2560
+  stride_samples: 640
   time_steps: 32
   samples_per_step: 80
   positive_overlap_fraction: 0.15
@@ -25,7 +25,7 @@ model:
   ca_kernel: 3
   ta_kernel: 7
   heads: 4
-  dropout: 0.2
+  dropout: 0.3
   beta: 0.5
   threshold: 1.0
   v_reset: 0.0
@@ -41,9 +41,9 @@ split:
 training:
   seed: 42
   epochs: 60
-  patience: 12
+  patience: 8
   batch_size: 4
-  learning_rate: 0.0003
+  learning_rate: 0.0001
   weight_decay: 0.0001
   grad_clip: 1.0
   torch_threads: 2

@@ -1,19 +1,19 @@
-"""Conservative augmentation on normalised training windows (C x N)."""
+"""Training-only EEG window augmentation. Input shape: [T, C, L]."""
 import torch
 
 
-def augment(x: torch.Tensor) -> torch.Tensor:
-    x = x.clone()
-    if torch.rand(()) < 0.5:                                   # noise, sd 0.01-0.05
-        x += torch.randn_like(x) * (0.01 + 0.04 * torch.rand(()))
-    if torch.rand(()) < 0.5:                                   # global scale +-10 %
-        x *= 0.9 + 0.2 * torch.rand(())
-    if torch.rand(()) < 0.5:                                   # per-channel scale +-5 %
-        x *= 0.95 + 0.1 * torch.rand(x.shape[0], 1)
-    if torch.rand(()) < 0.3:                                   # shift <= 0.25 s (wraps around)
-        x = torch.roll(x, int(torch.randint(-64, 65, ())), dims=-1)
-    if torch.rand(()) < 0.3:                                   # mask <= 0.5 s
-        n = int(torch.randint(1, 129, ()))
-        s = int(torch.randint(0, max(1, x.shape[-1] - n), ()))
-        x[..., s:s + n] = 0
-    return x
+def augment_window(x: torch.Tensor, noise_std: float = 0.015,
+                   scale_min: float = 0.95, scale_max: float = 1.05) -> torch.Tensor:
+    if x.ndim != 3:
+        raise ValueError(f"Expected [T,C,L], got {tuple(x.shape)}")
+    y = x.clone()
+    if torch.rand(()) < 0.5:
+        y = y + torch.randn_like(y) * noise_std
+    if torch.rand(()) < 0.5:
+        y = y * (scale_min + (scale_max-scale_min)*torch.rand((), device=y.device))
+    if torch.rand(()) < 0.35:
+        channel_scale = scale_min + (scale_max-scale_min)*torch.rand(
+            1, y.shape[1], 1, device=y.device)
+        y = y * channel_scale
+    # Small non-wrapping temporal displacement is avoided because it can alter labels.
+    return y
